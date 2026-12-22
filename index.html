@@ -52,7 +52,7 @@ button.sec{background:transparent;color:var(--sub);border:1px solid var(--line);
 <header>
  <div class="top">
   <h1>OSINT <b>Shino</b></h1>
-  <input id="busca" type="search" placeholder="Buscar ferramenta…" autocomplete="off">
+  <input id="busca" type="search" name="filtro-ferramentas" placeholder="Buscar ferramenta…" autocomplete="off" autocorrect="off" spellcheck="false" readonly data-lpignore="true" data-1p-ignore="true">
   <span id="cont"></span>
   <span class="user"><span id="quem"></span>
    <button class="sec oculto" id="btnUsuarios">Usuários</button>
@@ -76,12 +76,13 @@ button.sec{background:transparent;color:var(--sub);border:1px solid var(--line);
  </div>
 </div>
 <section id="painel"><h2>Usuários do site</h2><table><thead><tr><th>Nome</th><th>E-mail</th><th>Celular</th><th>Status</th><th>Ação</th></tr></thead><tbody id="tabUsers"></tbody></table></section>
+<p id="vazio" class="oculto" style="text-align:center;color:var(--sub);margin:30px 18px"></p>
 <main id="grade"></main>
 <footer>
  Use as ferramentas de forma legal e ética.<br>
  <span id="versao"></span>
 </footer>
-<script src="config.js?v=0006"></script>
+<script src="config.js?v=0007"></script>
 <script src="dados.js?v=0004"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -133,8 +134,14 @@ function filtra(){
     s.style.display = (v || !q) ? '' : 'none'; n += v;
   });
   cont.textContent = q ? n + ' encontradas' : (completo ? total + ' ferramentas' : 'prévia · ' + total + ' no total');
+  $('vazio').classList.toggle('oculto', !(q && n === 0));
+  $('vazio').textContent = q && n === 0 ? `Nenhuma ferramenta encontrada para "${$('busca').value}". Apague a busca para ver tudo.` : '';
 }
-$('busca').addEventListener('input', filtra);
+const busca = $('busca');
+busca.addEventListener('focus', () => busca.removeAttribute('readonly'));
+busca.addEventListener('blur', () => busca.setAttribute('readonly', ''));
+busca.addEventListener('input', filtra);
+busca.value = '';
 
 async function carregaTudo(){
   cont.textContent = 'Carregando…';
