@@ -21,7 +21,7 @@ nav a:hover{color:var(--acc);border-color:var(--acc)}
 #aviso div{background:#1c2a25;border:1px solid #2f5246;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 main{max-width:1500px;margin:18px auto;padding:0 18px;columns:280px;column-gap:16px}
 main section{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;display:flex;justify-content:space-between}
 h2 span{color:var(--sub);font-weight:400}
 ul{list-style:none;margin:0;padding:0}
 li a{display:flex;align-items:center;gap:8px;color:var(--txt);text-decoration:none;padding:3px 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -81,7 +81,7 @@ button.sec{background:transparent;color:var(--sub);border:1px solid var(--line);
  Use as ferramentas de forma legal e ética.<br>
  <span id="versao"></span>
 </footer>
-<script src="config.js?v=0005"></script>
+<script src="config.js?v=0006"></script>
 <script src="dados.js?v=0004"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -115,7 +115,6 @@ function desenha(cats, cheio){
     s.innerHTML = `<h2>${esc(c.nome)}<span>${c.total || c.links.length}</span></h2><ul>` +
       c.links.map(([n,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}"><img loading="lazy" src="${ico(u)}" alt="">${esc(n)}</a></li>`).join('') + '</ul>' +
       (faltam > 0 ? `<div class="tranca">🔒 +${faltam} ferramentas · entre para ver</div>` : '');
-    s.querySelector('h2').onclick = () => s.classList.toggle('fechada');
     const t = s.querySelector('.tranca'); if (t) t.onclick = abrirLogin;
     grade.appendChild(s);
     menu.insertAdjacentHTML('beforeend', `<a href="#${c.id}">${esc(c.nome)}</a>`);
@@ -131,7 +130,7 @@ function filtra(){
       const ok = !q || li.textContent.toLowerCase().includes(q) || li.firstChild.href.toLowerCase().includes(q);
       li.style.display = ok ? '' : 'none'; if (ok) v++;
     });
-    s.style.display = (v || !q) ? '' : 'none'; if (q) s.classList.remove('fechada'); n += v;
+    s.style.display = (v || !q) ? '' : 'none'; n += v;
   });
   cont.textContent = q ? n + ' encontradas' : (completo ? total + ' ferramentas' : 'prévia · ' + total + ' no total');
 }
