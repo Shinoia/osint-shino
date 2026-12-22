@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSINT Shino — ferramentas OSINT</title>
+<style>
+:root{--bg:#14171c;--card:#1e232b;--line:#2c333e;--txt:#e6e9ee;--sub:#8b95a5;--acc:#4fd1a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(20,23,28,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 18px}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:1500px;margin:auto}
+h1{font-size:20px;margin:0;letter-spacing:.5px}h1 b{color:var(--acc)}
+#busca{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 12px;font-size:15px}
+#busca:focus{outline:2px solid var(--acc);border-color:transparent}
+#cont{color:var(--sub);font-size:13px}
+nav{max-width:1500px;margin:10px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+nav a{font-size:12px;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+nav a:hover{color:var(--acc);border-color:var(--acc)}
+main{max-width:1500px;margin:18px auto;padding:0 18px;columns:280px;column-gap:16px}
+section{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+h2 span{color:var(--sub);font-weight:400}
+ul{list-style:none;margin:0;padding:0}
+li a{display:flex;align-items:center;gap:8px;color:var(--txt);text-decoration:none;padding:3px 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li a:hover{background:#28303b;color:var(--acc)}
+li img{width:16px;height:16px;flex:none;border-radius:3px}
+section.fechada ul{display:none}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 10px 30px}
+footer a{color:var(--sub)}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.caixa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;width:100%;max-width:340px}
+.caixa h2{font-size:18px;text-transform:none;letter-spacing:0;justify-content:center;cursor:default;margin-bottom:14px}
+.caixa input{width:100%;margin:5px 0;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px;font-size:15px}
+button{background:var(--acc);color:#0b1a14;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line);font-weight:400}
+.caixa button{width:100%;margin-top:8px}
+#msg{color:#ff8a8a;font-size:13px;min-height:18px;text-align:center;margin-top:8px}
+.user{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+#painel{display:none;max-width:1500px;margin:18px auto 0;padding:0 18px}
+#painel table{width:100%;border-collapse:collapse;background:var(--card)}
+#painel td,#painel th{border:1px solid var(--line);padding:6px;text-align:center;font-size:13px}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>OSINT <b>Shino</b></h1>
+  <input id="busca" type="search" placeholder="Buscar ferramenta…" autocomplete="off">
+  <span id="cont"></span>
+  <span class="user"><span id="quem"></span><button class="sec oculto" id="btnUsuarios">Usuários</button><button class="sec" id="btnSair">Sair</button></span>
+ </div>
+ <nav id="menu"></nav>
+</header>
+<div id="login">
+ <div class="caixa">
+  <h2 id="tituloLogin">OSINT Shino · Entrar</h2>
+  <input id="lUser" placeholder="Usuário" autocomplete="username">
+  <input id="lSenha" type="password" placeholder="Senha" autocomplete="current-password">
+  <input id="lCel" class="oculto" placeholder="Celular (com DDD)" inputmode="tel">
+  <button id="btnEntrar">Entrar</button>
+  <button class="sec" id="btnTroca">Criar conta</button>
+  <div id="msg"></div>
+ </div>
+</div>
+<section id="painel"><h2>Usuários do site</h2><table><thead><tr><th>Usuário</th><th>Celular</th><th>Status</th><th>Ação</th></tr></thead><tbody id="tabUsers"></tbody></table></section>
+<main id="grade"></main>
+<footer>
+ Lista baseada em <a href="https://start.me/p/L1rEYQ/osint4all" target="_blank" rel="noopener">OSINT4ALL (start.me)</a>. Use as ferramentas de forma legal e ética.<br>
+ <span id="versao"></span>
+</footer>
+<script src="config.js"></script>
+<script src="dados.js"></script>
+<script>
+// ---------- versão (visível sem login) ----------
+let vPla = VERSAO_PLANILHA;
+const pintaVersao = () => document.getElementById('versao').textContent = `Si v${VERSAO_SITE.slice(-3)} - Pla v${String(vPla).slice(-3)}`;
+pintaVersao();
+
+// ---------- login ----------
+const $ = id => document.getElementById(id);
+const guarda = { get(){ try { return JSON.parse(sessionStorage.getItem('osintSessao')); } catch(e){ return null; } },
+                 set(v){ try { v ? sessionStorage.setItem('osintSessao', JSON.stringify(v)) : sessionStorage.removeItem('osintSessao'); } catch(e){} } };
+let sessao = guarda.get(), modoCadastro = false;
+async function api(dados){
+  if (!API_URL) throw new Error('Site ainda sem Apps Script (config.js)');
+  const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(dados) });
+  const j = await r.json(); if (j.versaoPlanilha) { vPla = j.versaoPlanilha; pintaVersao(); } return j;
+}
+function entrou(){
+  $('login').classList.add('oculto');
+  $('quem').textContent = sessao.usuario + ' (' + sessao.nivel + ')';
+  $('btnUsuarios').classList.toggle('oculto', !['SUPREME','ADMIN'].includes(sessao.nivel));
+}
+$('btnTroca').onclick = () => {
+  modoCadastro = !modoCadastro; $('msg').textContent = '';
+  $('lCel').classList.toggle('oculto', !modoCadastro);
+  $('tituloLogin').textContent = modoCadastro ? 'Criar conta' : 'OSINT Shino · Entrar';
+  $('btnEntrar').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
+  $('btnTroca').textContent = modoCadastro ? 'Já tenho conta' : 'Criar conta';
+};
+$('btnEntrar').onclick = async () => {
+  const u = $('lUser').value.trim(), s = $('lSenha').value; $('msg').textContent = 'Aguarde…';
+  try {
+    if (modoCadastro) {
+      const r = await api({ acao:'cadastro', novoUsuario:u, novaSenha:s, celular:$('lCel').value });
+      if (!r.ok) throw new Error(r.erro);
+      $('btnTroca').onclick();
+    }
+    const r = await api({ acao:'login', usuario:u, senha:s });
+    if (!r.ok) throw new Error(r.erro);
+    sessao = { usuario:r.usuario, nivel:r.nivel, senha:s }; guarda.set(sessao); $('msg').textContent = ''; entrou();
+  } catch(e){ $('msg').textContent = e.message; }
+};
+$('lSenha').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnEntrar').onclick(); });
+$('btnSair').onclick = () => { guarda.set(null); location.reload(); };
+$('btnUsuarios').onclick = async () => {
+  const p = $('painel'); if (p.style.display === 'block') { p.style.display = 'none'; return; }
+  p.style.display = 'block'; $('tabUsers').innerHTML = '<tr><td colspan="4">Carregando…</td></tr>';
+  const r = await api({ acao:'usuarios', usuario:sessao.usuario, senha:sessao.senha });
+  if (!r.ok) { $('tabUsers').innerHTML = `<tr><td colspan="4">${r.erro}</td></tr>`; return; }
+  $('tabUsers').innerHTML = r.lista.map(x => `<tr><td>${x.usuario}</td><td>${x.celular}</td><td>${x.status}</td>
+    <td><button class="sec" data-u="${x.usuario}" data-s="${x.status==='ATIVO'?'BLOQUEADO':'ATIVO'}">${x.status==='ATIVO'?'Bloquear':'Liberar'}</button></td></tr>`).join('') || '<tr><td colspan="4">Nenhum usuário</td></tr>';
+  $('tabUsers').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    await api({ acao:'status', usuario:sessao.usuario, senha:sessao.senha, alvo:b.dataset.u, novoStatus:b.dataset.s });
+    p.style.display = 'none'; $('btnUsuarios').onclick();
+  });
+};
+if (sessao) entrou();
+
+// ---------- diretório ----------
+const grade = document.getElementById('grade'), menu = document.getElementById('menu');
+const ico = u => { try { return 'https://www.google.com/s2/favicons?sz=32&domain=' + new URL(u).hostname; } catch(e){ return ''; } };
+CATEGORIAS.forEach(c => {
+  const s = document.createElement('section'); s.id = c.id;
+  s.innerHTML = `<h2>${c.nome}<span>${c.links.length}</span></h2><ul>` +
+    c.links.map(([n,u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer" title="${u}"><img loading="lazy" src="${ico(u)}" alt="">${n}</a></li>`).join('') + '</ul>';
+  s.querySelector('h2').onclick = () => s.classList.toggle('fechada');
+  grade.appendChild(s);
+  menu.insertAdjacentHTML('beforeend', `<a href="#${c.id}">${c.nome}</a>`);
+});
+const total = CATEGORIAS.reduce((t,c)=>t+c.links.length,0), cont = document.getElementById('cont');
+cont.textContent = total + ' ferramentas';
+document.getElementById('busca').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(); let n = 0;
+  grade.querySelectorAll('section').forEach(s => {
+    let vis = 0;
+    s.querySelectorAll('li').forEach(li => {
+      const ok = !q || li.textContent.toLowerCase().includes(q) || li.firstChild.href.toLowerCase().includes(q);
+      li.style.display = ok ? '' : 'none'; if (ok) vis++;
+    });
+    s.style.display = vis ? '' : 'none'; if (q) s.classList.remove('fechada'); n += vis;
+  });
+  cont.textContent = q ? n + ' de ' + total : total + ' ferramentas';
+});
+</script>
+</body>
+</html>
