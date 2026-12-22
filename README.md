@@ -13,7 +13,7 @@ Ficaram de fora: geradores de documentos/cartões falsos e buscas de dados vazad
 - `Code.gs` — Apps Script da planilha (login, cadastro, usuários, formatação)
 
 ## Versão
-Rodapé: `Si v002 - Pla v002`.
+Rodapé: `Si v003 - Pla v002`.
 
 Use as ferramentas de forma legal e ética.
 
