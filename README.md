@@ -7,13 +7,13 @@ Lista baseada na página pública [OSINT4ALL no start.me](https://start.me/p/L1r
 Ficaram de fora: geradores de documentos/cartões falsos e buscas de dados vazados.
 
 ## Arquivos
-- `index.html` — o site (login + diretório)
+- `index.html` — o site (prévia de 5% sem login; lista completa após login)
 - `config.js` — endereço do Apps Script e versões
 - `dados.js` — categorias e links (editar aqui para incluir/remover)
 - `Code.gs` — Apps Script da planilha (login, cadastro, usuários, formatação)
 
 ## Versão
-Rodapé: `Si v003 - Pla v002`.
+Rodapé: `Si v004 - Pla v003`.
 
 Use as ferramentas de forma legal e ética.
 
