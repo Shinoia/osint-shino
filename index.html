@@ -151,7 +151,7 @@ $('btnFechar').onclick = () => $('login').classList.add('oculto');
 function mostraSessao(){
   const on = !!sessao;
   $('btnAbrir').classList.toggle('oculto', on); $('btnSair').classList.toggle('oculto', !on);
-  $('quem').textContent = on ? sessao.nome + ' (' + sessao.nivel + ')' : '';
+  $('quem').textContent = on ? (sessao.nome || sessao.usuario) + ' (' + sessao.nivel + ')' : '';
   $('btnUsuarios').classList.toggle('oculto', !(on && ['SUPREME','ADMIN'].includes(sessao.nivel)));
 }
 $('btnTroca').onclick = () => {
